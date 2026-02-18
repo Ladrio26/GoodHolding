@@ -1,0 +1,548 @@
+/* ========== THÈME SOMBRE PREMIUM STRATÉGIQUE ========== */
+:root {
+  --bg-page: #020617;
+  --bg-card: rgba(15, 23, 42, 0.85);
+  --bg-nav: rgba(15, 23, 42, 0.9);
+  --text: #f9fafb;
+  --text-muted: #94a3b8;
+  --border: rgba(148, 163, 184, 0.16);
+  --accent: #fbbf24;
+  --accent-hover: #fef08a;
+  --accent-bg: rgba(251, 191, 36, 0.16);
+  --success: #4ade80;
+  --danger: #f97373;
+}
+
+/* Fond principal : dégradé sombre premium + halos dorés/bleutés */
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at 18% 22%, rgba(255, 215, 0, 0.12), transparent 45%),
+    radial-gradient(circle at 82% 18%, rgba(56, 189, 248, 0.16), transparent 45%),
+    linear-gradient(135deg, #0f172a, #020617);
+}
+
+/* Overlay de profondeur globale */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(circle at 0% 100%, rgba(15, 23, 42, 0.9), transparent 55%),
+    linear-gradient(180deg, rgba(15, 23, 42, 0.9) 0%, rgba(15, 23, 42, 0.96) 100%);
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Fond spécifique pour les pages Holding (superposé au dégradé) */
+body.holding-pages-bg::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: url('/images/Holding.png') no-repeat center center / cover;
+  opacity: 0.12;
+  z-index: -1;
+  pointer-events: none;
+}
+
+#app {
+  min-height: 100vh;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-particles {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.7;
+}
+
+/* ================== LAYOUT GLOBAL (TABLEAU DE BORD) ================== */
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.main-with-sidebar {
+  flex: 1;
+  display: flex;
+  min-width: 0;
+}
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+  padding: 0.75rem 1.5rem 1.75rem;
+}
+
+/* Boutons mobiles : cachés par défaut (desktop) */
+.nav-toggle-mobile,
+.sidebar-toggle-mobile {
+  display: none;
+}
+
+/* Barre de navigation – bandeau haut glass */
+nav {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.45rem 1.25rem;
+  background: var(--bg-nav);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 6px 26px rgba(0, 0, 0, 0.55);
+  position: relative;
+  z-index: 80;
+}
+
+@media (min-width: 769px) {
+  nav {
+    position: sticky;
+    top: 0;
+  }
+}
+
+nav a {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.9rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 12px;
+  transition: all 0.18s ease;
+}
+
+nav a:hover {
+  background: rgba(255, 215, 0, 0.09);
+  color: var(--accent-hover);
+  transform: translateX(4px);
+}
+
+nav a.router-link-active {
+  background: linear-gradient(135deg, #fbbf24, #f97316);
+  color: #111827;
+  font-weight: 600;
+  box-shadow: 0 10px 30px rgba(251, 191, 36, 0.35);
+}
+
+nav button {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.85rem;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, #1f2937, #020617);
+  color: #e5e7eb;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.2s, background 0.2s;
+}
+
+nav button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.8);
+  background: linear-gradient(135deg, #111827, #020617);
+}
+
+.nav-employee-cap {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.nav-resources {
+  font-size: 0.8rem;
+}
+
+/* Zone principale : occupe le reste, gérée par .main-content */
+main {
+  padding: 0;
+  max-width: none;
+  margin: 0;
+  position: relative;
+  z-index: 2;
+}
+
+/* Cartes — panneaux sombres stratégiques */
+.card,
+[class*='card'] {
+  background: radial-gradient(circle at 0% 0%, rgba(148, 163, 184, 0.12), transparent 45%),
+    var(--bg-card);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-radius: 18px;
+  padding: 1.35rem 1.6rem;
+  margin-bottom: 1.35rem;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+.card h2,
+[class*='card'] h2 {
+  margin: 0 0 0.8rem 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+
+.card h3 {
+  margin: 0 0 0.45rem 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.card p {
+  color: var(--text-muted);
+}
+
+/* Cartes statistiques “dashboard” */
+.stat-card {
+  border-radius: 20px;
+  padding: 1.4rem 1.7rem;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+  background:
+    radial-gradient(circle at 90% 0%, rgba(251, 191, 36, 0.12), transparent 55%),
+    rgba(15, 23, 42, 0.9);
+  transition: transform 0.18s ease, box-shadow 0.2s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 26px 55px rgba(0, 0, 0, 0.7);
+}
+
+.stat-card-title {
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  margin-bottom: 0.35rem;
+}
+
+.stat-card-value {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #fefce8;
+}
+
+.stat-card-sub {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* Cartes projets (salle de contrôle) */
+.project-card {
+  border-radius: 18px;
+  background: rgba(15, 23, 42, 0.9);
+  padding: 1.25rem 1.5rem;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.6);
+  transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.project-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 24px 55px rgba(251, 191, 36, 0.25);
+  border-color: rgba(251, 191, 36, 0.8);
+}
+
+.project-card .meta {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+/* Barres de progression projets */
+.progress-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  overflow: hidden;
+  margin-top: 0.4rem;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #fbbf24, #f97316);
+  box-shadow: 0 0 18px rgba(251, 191, 36, 0.55);
+  border-radius: inherit;
+  transition: width 0.5s ease;
+}
+
+/* Boutons du jeu */
+button,
+.btn,
+input[type='submit'] {
+  padding: 0.6rem 1.2rem;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(135deg, #fbbf24, #f97316);
+  color: #fff;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.2s;
+  font-size: 0.95rem;
+}
+
+button:hover:not(:disabled),
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.5);
+}
+
+button:disabled,
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Boutons secondaires (outline) */
+button.outline,
+.btn.outline,
+.nav-buttons button {
+  background: transparent;
+  color: var(--accent-hover);
+  border: 2px solid var(--accent);
+}
+
+.nav-buttons button:hover {
+  background: var(--accent-bg);
+}
+
+/* Champs de formulaire */
+input[type="email"],
+input[type="password"],
+input[type="text"],
+.input {
+  width: 100%;
+  max-width: 320px;
+  padding: 0.65rem 1rem;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  font-size: 1rem;
+  background: rgba(30, 41, 59, 0.8);
+  color: var(--text);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input::placeholder {
+  color: var(--text-muted);
+}
+
+input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-bg);
+}
+
+label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* Titres */
+h1 {
+  text-align: center;
+  margin-bottom: 1.5rem;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--text);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* Messages d'erreur */
+.error {
+  color: var(--danger);
+  font-weight: 500;
+  margin: 0.5rem 0;
+}
+
+/* Dashboard / pages */
+.dashboard,
+.page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0.75rem 0.5rem 1.5rem;
+}
+
+/* Transition fade globale pour changement d'onglet */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+/* Compat noms courts (au cas où) */
+.fade-enter {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.fade-enter-to {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Badges / statuts */
+.badge {
+  display: inline-block;
+  padding: 0.35rem 0.75rem;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* Bouton danger */
+.btn-danger,
+button.btn-danger {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+}
+
+.btn-danger:hover:not(:disabled) {
+  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.5);
+}
+
+/* Micro animations premium : glow doux sur éléments importants */
+.glow {
+  animation: glowPulse 3s infinite;
+}
+
+@keyframes glowPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 12px rgba(251, 191, 36, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 26px rgba(251, 191, 36, 0.6);
+  }
+}
+
+/* Barre du haut (employés, ressources, prod) : visible uniquement sur petit écran */
+.top-bar-mobile {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .top-bar-mobile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.6rem;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.7rem;
+    font-variant-numeric: tabular-nums;
+    background: rgba(15, 23, 42, 0.98);
+    border-bottom: 1px solid var(--border);
+    color: var(--text-muted);
+    position: sticky;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+  }
+
+  .top-bar-mobile .top-bar-employee-cap {
+    padding: 0.1rem 0.3rem;
+    background: rgba(30, 41, 59, 0.6);
+    border-radius: 4px;
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .top-bar-mobile .top-bar-res {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
+  }
+
+  .top-bar-mobile .top-bar-res span:first-child {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .top-bar-mobile .top-bar-prod {
+    color: var(--text-muted);
+    font-size: 0.65rem;
+  }
+}
+
+/* ================== MOBILE ================== */
+@media (max-width: 768px) {
+  nav {
+    width: 100%;
+    position: relative;
+    padding: 0.35rem 0.75rem;
+    border-radius: 0;
+    border-top: none;
+  }
+
+  .main-content {
+    padding: 0.5rem 0.75rem 1.5rem;
+  }
+
+  /* Bouton Menu toujours visible sur mobile */
+  .nav-toggle-mobile,
+  .sidebar-toggle-mobile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.9rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(15, 23, 42, 0.95);
+    color: var(--text);
+    cursor: pointer;
+    font-weight: 500;
+  }
+
+  .nav-toggle-mobile:hover,
+  .sidebar-toggle-mobile:hover {
+    background: rgba(30, 41, 59, 0.95);
+  }
+
+  .sidebar-toggle-mobile {
+    margin: 0.35rem auto 0.35rem;
+    display: flex;
+  }
+
+  /* Menu fermé : masquer le contenu, ne garder que le bouton Menu */
+  nav.nav-mobile-collapsed .nav-row-1,
+  nav.nav-mobile-collapsed .nav-row-2 {
+    display: none !important;
+  }
+
+  /* Sur petit écran : ressources détaillées déjà dans top-bar, masquer doublons */
+  nav .nav-row-2 {
+    display: none !important;
+  }
+
+  .main-with-sidebar.sidebar-hidden-mobile .sidebar {
+    display: none;
+  }
+
+  .main-with-sidebar.sidebar-hidden-mobile .main-content {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+}

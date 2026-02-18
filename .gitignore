@@ -1,0 +1,39 @@
+# Dépendances
+node_modules/
+backend/node_modules/
+frontend/node_modules/
+
+# Fichiers d'environnement (secrets)
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.production
+backend/.env.local
+frontend/.env
+frontend/.env.local
+
+# Build
+frontend/dist/
+backend/dist/
+*.log
+npm-debug.log*
+
+# IDE / éditeur
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+
+# Docker (optionnel : ne pas versionner les données)
+# gh_mysql_data est un volume, pas un dossier du repo
+
+# Tests / couverture
+coverage/
+.nyc_output/
+
+# Fichiers temporaires
+tmp/
+temp/
+*.tmp

@@ -1,0 +1,179 @@
+================================================================================
+ARCHITECTURE BDD ET SERVEURS - Goodholding
+================================================================================
+Document de référence pour comprendre les bases de données, leurs accès,
+logs et mots de passe. À relire avant toute intervention sur les BDD.
+
+================================================================================
+1. VUE D'ENSEMBLE
+================================================================================
+
+- 1 instance MySQL (container gh_mysql)
+- Plusieurs bases de données (une par "serveur de jeu" : s1, s2, etc.)
+- Base "master" = goodholding (contient admin_audit_log, platform_servers, etc.)
+- Serveurs statiques : définis dans config/servers.js (ex: s1)
+- Serveurs dynamiques : définis dans platform_servers (table master)
+
+================================================================================
+2. CONNEXION MYSQL - DOCKER
+================================================================================
+
+Hôte :      mysql (nom du service Docker) ou localhost:33060 en dehors Docker
+Utilisateur: root
+Mot de passe: root
+Base par défaut: goodholding
+
+Port exposé: 33060:3306 (accès externe sur 33060)
+
+docker exec -it gh_mysql mysql -u root -proot goodholding
+
+================================================================================
+3. VARIABLES D'ENVIRONNEMENT (Backend)
+================================================================================
+
+Définies par:
+  - backend/.env.production (chargé via env_file dans docker-compose)
+  - docker-compose.yml (environment: MYSQL_HOST: mysql)
+
+Utilisées par le code (defaults si absentes):
+  MYSQL_HOST        = 'mysql' (hostname du container MySQL)
+  MYSQL_DATABASE    = 'goodholding'
+  MYSQL_MASTER_DB   = MYSQL_DATABASE (même base pour master)
+  MYSQL_USER        = 'root'
+  MYSQL_PASSWORD    = 'root'
+
+================================================================================
+4. ARCHITECTURE DES BASES
+================================================================================
+
+4.1 Base MASTER (goodholding)
+-----------------------------
+Contient les tables globales:
+  - admin_audit_log      : logs des actions admin
+  - admin_rate_limits    : limites de taux API admin
+  - platform_servers     : liste des serveurs dynamiques (s2, s3, ...)
+
+Structure platform_servers:
+  server_id, name, db_host, db_name, db_user, db_pass, status, created_at
+
+4.2 Base par SERVEUR DE JEU (s1 = goodholding, s2 = autre db_name)
+------------------------------------------------------------------
+Chaque serveur a sa propre base (ou partage goodholding pour s1).
+Tables: users, companies, projects, holdings, holding_projects, etc.
+Table server_meta : identifie quel server_id utilise cette base.
+
+s1 (statique, config/servers.js):
+  - db_name: goodholding (même base que master)
+  - db_host: mysql
+  - db_user: root
+  - db_pass: root
+
+s2, s3, ... (dynamiques, platform_servers):
+  - db_name: créé à la volée (ex: holding_s2) ou nom personnalisé
+  - db_host: mysql (même host)
+  - db_user: root
+  - db_pass: root
+
+Création d'un nouveau serveur (admin): POST /api/admin/servers/create
+  - Crée la BDD, insère dans platform_servers
+  - Lance initDb + tous les seeds sur cette BDD
+
+================================================================================
+5. ACCÈS AUX DONNÉES DANS LE CODE
+================================================================================
+
+- getMasterPool()     : pool vers la base master (goodholding)
+- getPoolForServer(serverId) : pool vers la BDD du serveur
+- fastify.mysql       : pool du serveur par défaut (s1)
+- fastify.getGameDb(serverId) : pool du serveur demandé
+
+DbFactory (lib/DbFactory.js):
+  - Pour s1 : lit config/servers.js
+  - Pour s2+ : lit platform_servers via getMasterPool()
+
+================================================================================
+6. MIGRATIONS
+================================================================================
+
+Script: backend/src/cli/migrate_all.js
+Exécution: docker exec gh_backend node src/cli/migrate_all.js
+
+Comportement:
+  - Liste les serveurs = SERVERS (config) + platform_servers
+  - Pour chaque serveur, applique les migrations SQL de backend/src/migrations/
+  - Table schema_migrations dans chaque BDD serveur (id, checksum)
+  - Ne pas modifier une migration déjà appliquée (checksum)
+
+Options: --dry-run, --allow-destructive, --no-strict
+
+À la fin des migrations : fix_pensee_optimale s'exécute automatiquement
+  - Corrige duration_sec = 86400 pour le projet "Pensée optimale" sur tous
+    les serveurs (évite les cas où migrations ont tourné avant le seed).
+  - Script standalone : docker exec gh_backend node src/cli/fix_pensee_optimale.js
+
+================================================================================
+7. INIT ET SEEDS
+================================================================================
+
+Au démarrage (server.js): initDb + seeds sur fastify.mysql = s1 uniquement.
+
+Pour un nouveau serveur (admin create): initDb(mockFastify, { serverId }) + seeds
+  avec mockFastify.mysql = pool du nouveau serveur.
+
+Seeds: seedEmployees, seedProjects, seedTalents, seedTalentTree, etc.
+
+================================================================================
+8. LOGS
+================================================================================
+
+8.1 Logs application (Fastify/Pino)
+-----------------------------------
+- Niveau: info (prod) / debug (dev)
+- Destination: stdout (capturés par Docker)
+- Voir: docker logs gh_backend [-f]
+
+8.2 Logs MySQL
+--------------
+- Destination: volume gh_mysql_data
+- Pas de fichier log explicite par défaut (MySQL 8 image)
+
+8.3 Audit admin
+---------------
+- Table admin_audit_log (base master)
+- Actions: create_server, etc.
+
+================================================================================
+9. COMMANDES UTILES
+================================================================================
+
+# Connexion MySQL
+docker exec -it gh_mysql mysql -u root -proot goodholding
+
+# Lister les serveurs dynamiques
+docker exec -it gh_mysql mysql -u root -proot goodholding -e "SELECT * FROM platform_servers"
+
+# Migrations
+docker exec gh_backend node src/cli/migrate_all.js
+
+# Correction Pensée optimale (tous serveurs)
+docker exec gh_backend node src/cli/fix_pensee_optimale.js
+
+# Logs backend
+docker logs gh_backend -f
+
+# Logs nginx
+docker logs gh_nginx -f
+
+# Logs MySQL
+docker logs gh_mysql -f
+
+================================================================================
+10. PORTS ET SERVICES
+================================================================================
+
+8080  : nginx (frontend + proxy API)
+33060 : MySQL (accès externe)
+3000  : backend (interne, expose uniquement)
+5173  : frontend dev (interne)
+
+================================================================================

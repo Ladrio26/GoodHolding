@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin</title>
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <div class="admin">
+    <h1>Admin</h1>
+    <p id="status">Chargement...</p>
+    <nav>
+      <a href="#" data-page="dashboard">Dashboard</a>
+      <a href="#" data-page="servers">Serveurs</a>
+      <a href="#" data-page="users">Utilisateurs</a>
+      <a href="#" data-page="migrations">Migrations</a>
+      <a href="#" data-page="logs">Logs</a>
+    </nav>
+    <main id="content"></main>
+  </div>
+  <script src="/admin/admin.js"></script>
+</body>
+</html>
